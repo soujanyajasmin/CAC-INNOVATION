@@ -5,19 +5,19 @@ document.addEventListener("DOMContentLoaded", () => {
   window.showToast = (message, type = "success") => {
     const toast = document.createElement("div");
     toast.className = `cac-toast toast-${type}`;
-    toast.innerText = message;
+    toast.textContent = message;
     toast.style.cssText = `
       position: fixed;
       top: 20px;
       right: 20px;
-      background: ${type === 'success' ? '#10b981' : '#ef4444'};
-      color: white;
+      background: ${type === "success" ? "#10b981" : "#ef4444"};
+      color: #ffffff;
       padding: 0.75rem 1.25rem;
       border-radius: 8px;
       font-size: 0.88rem;
       font-weight: 600;
       z-index: 10000;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
       animation: fadeIn 0.3s ease;
     `;
     document.body.appendChild(toast);
@@ -26,35 +26,47 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 4000);
   };
 
+  // Dark / Light Theme Toggle
+  const themeButtons = document.querySelectorAll("#themeToggleBtn");
+  const applyTheme = (theme) => {
+    const isLight = theme === "light";
+    document.body.classList.toggle("light-mode", isLight);
+    themeButtons.forEach((btn) => {
+      btn.textContent = isLight ? "🌙 Dark" : "☀️ Light";
+    });
+  };
+
+  const savedTheme = localStorage.getItem("cac_theme") || "dark";
+  applyTheme(savedTheme);
+
+  themeButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextTheme = document.body.classList.contains("light-mode") ? "dark" : "light";
+      localStorage.setItem("cac_theme", nextTheme);
+      applyTheme(nextTheme);
+    });
+  });
+
   // Hamburger Mobile/Tablet Menu Toggle
   const navToggle = document.getElementById("navToggle");
   const navLinks = document.getElementById("navLinks");
 
   if (navToggle && navLinks) {
+    const closeMenu = () => {
+      navLinks.classList.remove("active");
+      navToggle.classList.remove("active");
+      navToggle.setAttribute("aria-expanded", "false");
+    };
+
     navToggle.addEventListener("click", () => {
-      navLinks.classList.toggle("active");
-      
-      const spans = navToggle.querySelectorAll("span");
-      if (navLinks.classList.contains("active")) {
-        spans[0].style.transform = "rotate(45deg) translate(5px, 5px)";
-        spans[1].style.opacity = "0";
-        spans[2].style.transform = "rotate(-45deg) translate(5px, -5px)";
-      } else {
-        spans[0].style.transform = "none";
-        spans[1].style.opacity = "1";
-        spans[2].style.transform = "none";
-      }
+      const isOpen = navLinks.classList.toggle("active");
+      navToggle.classList.toggle("active", isOpen);
+      navToggle.setAttribute("aria-expanded", String(isOpen));
     });
 
-    // Close menu when clicking any nav link
-    navLinks.querySelectorAll(".nav-link").forEach(link => {
-      link.addEventListener("click", () => {
-        navLinks.classList.remove("active");
-        const spans = navToggle.querySelectorAll("span");
-        spans[0].style.transform = "none";
-        spans[1].style.opacity = "1";
-        spans[2].style.transform = "none";
-      });
+    // Close menu when clicking any nav link or non-theme action inside navLinks
+    navLinks.querySelectorAll("a, button:not(#themeToggleBtn)").forEach((item) => {
+      item.addEventListener("click", closeMenu);
     });
   }
 
@@ -64,9 +76,12 @@ document.addEventListener("DOMContentLoaded", () => {
     enquiryForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const submitBtn = enquiryForm.querySelector("button[type='submit']");
-      const originalText = submitBtn.innerText;
-      submitBtn.innerText = "Analyzing Brief with AI...";
-      submitBtn.disabled = true;
+      const originalText = submitBtn ? submitBtn.textContent : "Submit";
+
+      if (submitBtn) {
+        submitBtn.textContent = "Analyzing Brief with AI...";
+        submitBtn.disabled = true;
+      }
 
       const formData = new FormData(enquiryForm);
       const payload = {
@@ -89,16 +104,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (res.ok) {
           const data = await res.json();
-          showToast(`Inquiry received! Lead qualification score: ${data.lead_score}/100. Our AI architecture team will contact you shortly.`);
+          window.showToast(
+            `Inquiry received! Lead qualification score: ${data.lead_score}/100. Our AI architecture team will contact you shortly.`,
+            "success"
+          );
           enquiryForm.reset();
         } else {
-          showToast("Failed to submit inquiry. Please check fields.", "error");
+          window.showToast("Failed to submit inquiry. Please check fields.", "error");
         }
       } catch (err) {
-        showToast("Network error submitting enquiry.", "error");
+        window.showToast("Network error submitting enquiry.", "error");
       } finally {
-        submitBtn.innerText = originalText;
-        submitBtn.disabled = false;
+        if (submitBtn) {
+          submitBtn.textContent = originalText;
+          submitBtn.disabled = false;
+        }
       }
     });
   }
@@ -109,11 +129,17 @@ document.addEventListener("DOMContentLoaded", () => {
     ceoLoginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("ceoSubmitBtn");
-      btn.disabled = true;
-      btn.innerText = "Authorizing Executive Session...";
+      const originalBtnText = btn ? btn.textContent : "Authorize Executive Session →";
 
-      const email = document.getElementById("ceoEmail").value.trim();
-      const password = document.getElementById("ceoPassword").value;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Authorizing Executive Session...";
+      }
+
+      const emailInput = document.getElementById("ceoEmail");
+      const passwordInput = document.getElementById("ceoPassword");
+      const email = emailInput ? emailInput.value.trim() : "";
+      const password = passwordInput ? passwordInput.value : "";
 
       try {
         const res = await fetch("/api/v1/auth/login", {
@@ -129,19 +155,23 @@ document.addEventListener("DOMContentLoaded", () => {
         const data = await res.json();
 
         if (res.ok) {
-          showToast("Executive session authorized! Loading Executive Command Center...");
+          window.showToast("Executive session authorized! Loading Executive Command Center...", "success");
           setTimeout(() => {
             window.location.reload();
           }, 600);
         } else {
-          showToast(data.detail || "Executive authorization failed", "error");
-          btn.disabled = false;
-          btn.innerText = "Authorize Executive Session →";
+          window.showToast(data.detail || "Executive authorization failed", "error");
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = originalBtnText;
+          }
         }
-      } catch(err) {
-        showToast("Network error during authorization", "error");
-        btn.disabled = false;
-        btn.innerText = "Authorize Executive Session →";
+      } catch (err) {
+        window.showToast("Network error during authorization", "error");
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = originalBtnText;
+        }
       }
     });
   }
@@ -150,51 +180,71 @@ document.addEventListener("DOMContentLoaded", () => {
   const systemRoleSelect = document.getElementById("systemRole") || document.getElementById("roleName");
   const skillsContainer = document.getElementById("skillsContainer");
   if (systemRoleSelect && skillsContainer) {
+    const toggleSkills = (value) => {
+      skillsContainer.style.display =
+        value === "employee" || value === "developer" ? "block" : "none";
+    };
+
+    toggleSkills(systemRoleSelect.value);
     systemRoleSelect.addEventListener("change", (e) => {
-      if (e.target.value === "employee" || e.target.value === "developer") {
-        skillsContainer.style.display = "block";
-      } else {
-        skillsContainer.style.display = "none";
-      }
+      toggleSkills(e.target.value);
     });
   }
 
   // CEO Project Finalization Handler (Reads data-id attribute from button element)
   window.finalizeProject = async (buttonEl) => {
-    const projectId = buttonEl.getAttribute("data-id");
+    const projectId = buttonEl?.getAttribute("data-id");
+    if (!projectId) return;
+
+    const originalText = buttonEl.textContent;
+    buttonEl.disabled = true;
+    buttonEl.textContent = "Finalizing...";
+
     try {
       const res = await fetch(`/api/v1/projects/${projectId}/finalize`, {
         method: "POST",
         headers: { "Content-Type": "application/json" }
       });
       const data = await res.json();
+
       if (res.ok) {
-        showToast(data.message || "Project finalized successfully!", "success");
+        window.showToast(data.message || "Project finalized successfully!", "success");
         setTimeout(() => window.location.reload(), 1000);
       } else {
-        showToast(data.detail || "Failed to finalize project", "error");
+        window.showToast(data.detail || "Failed to finalize project", "error");
+        buttonEl.disabled = false;
+        buttonEl.textContent = originalText;
       }
     } catch (err) {
-      showToast("Network error while finalizing project", "error");
+      window.showToast("Network error while finalizing project", "error");
+      buttonEl.disabled = false;
+      buttonEl.textContent = originalText;
     }
   };
 
   // Admin Project Manager Assignment Handler (Enforces CEO Finalization Check)
   window.assignProjectToManager = async (clientId, managerId) => {
     try {
-      const res = await fetch(`/api/v1/projects/assign-manager?client_id=${clientId}&manager_id=${managerId}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" }
-      });
+      const res = await fetch(
+        `/api/v1/projects/assign-manager?client_id=${encodeURIComponent(clientId)}&manager_id=${encodeURIComponent(managerId)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" }
+        }
+      );
       const data = await res.json();
+
       if (res.ok) {
-        showToast("Manager assigned successfully!", "success");
+        window.showToast("Manager assigned successfully!", "success");
         setTimeout(() => window.location.reload(), 1000);
       } else {
-        showToast(data.detail || "Assignment blocked: Project requires CEO finalization.", "error");
+        window.showToast(
+          data.detail || "Assignment blocked: Project requires CEO finalization.",
+          "error"
+        );
       }
     } catch (err) {
-      showToast("Network error during assignment", "error");
+      window.showToast("Network error during assignment", "error");
     }
   };
 
@@ -202,8 +252,7 @@ document.addEventListener("DOMContentLoaded", () => {
   window.handleLogout = async () => {
     try {
       await fetch("/api/v1/auth/logout", { method: "POST" });
-      window.location.href = "/login";
-    } catch (e) {
+    } finally {
       window.location.href = "/login";
     }
   };

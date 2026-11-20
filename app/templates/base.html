@@ -24,7 +24,7 @@
       </a>
 
       <!-- Hamburger Toggle Button -->
-      <button class="nav-toggle" id="navToggle" aria-label="Toggle Navigation">
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle Navigation" aria-expanded="false">
         <span></span>
         <span></span>
         <span></span>
@@ -39,10 +39,11 @@
         <li><a href="/portfolio" class="nav-link">Portfolio</a></li>
         <li><a href="/training" class="nav-link">Internships</a></li>
         <li><a href="/contact" class="nav-link">Contact</a></li>
-        
+
         <!-- CTA buttons integrated inside nav-links for smooth mobile dropdown -->
         <li class="nav-cta-item">
-          <div class="nav-cta" id="navCta">
+          <div class="nav-cta" id="navCtaMobile">
+            <button type="button" id="themeToggleBtn" class="btn btn-secondary btn-sm" aria-label="Toggle Light or Dark Mode">☀️ Light</button>
             {% if user and user.role %}
               {% if user.role.name == 'super_admin' %}
                 <a href="/ceo" class="btn btn-secondary btn-sm" style="border-color: #f59e0b; color: #fbbf24;">👑 CEO Portal</a>
@@ -58,7 +59,7 @@
               {% elif user.role.name == 'intern' %}
                 <a href="/intern" class="btn btn-secondary btn-sm">Intern Portal</a>
               {% endif %}
-              <button onclick="handleLogout()" class="btn btn-secondary btn-sm" style="border-color: rgba(239, 68, 68, 0.4); color: #fca5a5;">Logout</button>
+              <button type="button" onclick="handleLogout()" class="btn btn-secondary btn-sm" style="border-color: rgba(239, 68, 68, 0.4); color: #fca5a5;">Logout</button>
             {% else %}
               <a href="/login" class="btn btn-secondary btn-sm">Sign In</a>
               <a href="/contact" class="btn btn-primary btn-sm">Request Quote</a>
@@ -68,7 +69,8 @@
       </ul>
 
       <!-- Desktop CTA Container -->
-      <div class="nav-cta" id="navCta">
+      <div class="nav-cta" id="navCtaDesktop">
+        <button type="button" id="themeToggleBtn" class="btn btn-secondary btn-sm" aria-label="Toggle Light or Dark Mode">☀️ Light</button>
         {% if user and user.role %}
           {% if user.role.name == 'super_admin' %}
             <a href="/ceo" class="btn btn-secondary btn-sm" style="border-color: #f59e0b; color: #fbbf24;">👑 CEO Portal</a>
@@ -84,7 +86,7 @@
           {% elif user.role.name == 'intern' %}
             <a href="/intern" class="btn btn-secondary btn-sm">Intern Portal</a>
           {% endif %}
-          <button onclick="handleLogout()" class="btn btn-secondary btn-sm" style="border-color: rgba(239, 68, 68, 0.4); color: #fca5a5;">Logout</button>
+          <button type="button" onclick="handleLogout()" class="btn btn-secondary btn-sm" style="border-color: rgba(239, 68, 68, 0.4); color: #fca5a5;">Logout</button>
         {% else %}
           <a href="/login" class="btn btn-secondary btn-sm">Sign In</a>
           <a href="/contact" class="btn btn-primary btn-sm">Request Quote</a>
