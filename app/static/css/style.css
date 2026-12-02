@@ -952,9 +952,7 @@ body.light-mode .chat-chip {
   border-color: var(--primary-purple);
 }
 
-/* ==========================================================================
-   FOOTER STYLING & RESPONSIVE ALIGNMENT
-   ========================================================================== */
+/* FOOTER STYLING & RESPONSIVE ALIGNMENT */
 
 footer,
 .footer {
